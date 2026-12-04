@@ -6,12 +6,9 @@ require_once __DIR__ . "/lib/article.php";
 
 require_once __DIR__ . "/templates/header.php";
 
-// @todo Il faut appeler la fonction getArticles, cette fonction est a créer
-// $articles = getArticles($pdo, _HOMEPAGE_ITEM_LIMIT_);
+$articles = getArticles($pdo, _HOMEPAGE_ITEM_LIMIT_);
 
 ?>
-
-
 
 <div class="row flex-lg-row-reverse align-items-center g-5 py-5">
     <div class="col-10 col-sm-8 col-lg-6">
@@ -28,34 +25,28 @@ require_once __DIR__ . "/templates/header.php";
 </div>
 
 <div class="row text-center">
-            
-<div class="col-md-4 my-2 d-flex">
-    <div class="card">
-        <img src="/uploads/articles/3-devops.png" class="card-img-top" alt="Les meilleurs outils DevOps">
-        <div class="card-body">
-            <h5 class="card-title">Les meilleurs outils DevOps</h5>
-            <a href="actualite.php?id=52" class="btn btn-primary">Lire la suite</a>
-        </div>
-    </div>
-</div>            
-<div class="col-md-4 my-2 d-flex">
-    <div class="card">
-        <img src="/uploads/articles/2-react-vs-react-native.jpg" class="card-img-top" alt="React Natives : Quelles différences par rapport à React">
-        <div class="card-body">
-            <h5 class="card-title">React Natives : Quelles différences par rapport à React</h5>
-            <a href="actualite.php?id=51" class="btn btn-primary">Lire la suite</a>
-        </div>
-    </div>
-</div>            
-<div class="col-md-4 my-2 d-flex">
-    <div class="card">
-        <img src="/uploads/articles/1-php-vs-python.jpg" class="card-img-top" alt="PHP ou Python ?">
-        <div class="card-body">
-            <h5 class="card-title">PHP ou Python ?</h5>
-            <a href="actualite.php?id=50" class="btn btn-primary">Lire la suite</a>
-        </div>
-    </div>
-</div>    
+
+    <?php if ($articles) { ?>
+        <?php foreach ($articles as $article) { ?>
+            <?php
+            $imagePath = $article['image']
+                ? _ARTICLES_IMAGES_FOLDER_ . $article['image']
+                : _ASSETS_IMAGES_FOLDER_ . 'default-article.jpg';
+            ?>
+            <div class="col-md-4 my-2 d-flex">
+                <div class="card">
+                    <img src="<?= htmlspecialchars($imagePath) ?>" class="card-img-top" alt="<?= htmlspecialchars($article['title']) ?>">
+                    <div class="card-body">
+                        <h5 class="card-title"><?= htmlspecialchars($article['title']) ?></h5>
+                        <a href="actualite.php?id=<?= (int) $article['id'] ?>" class="btn btn-primary">Lire la suite</a>
+                    </div>
+                </div>
+            </div>
+        <?php } ?>
+    <?php } else { ?>
+        <p>Aucun article pour le moment.</p>
+    <?php } ?>
+
 </div>
 
 <?php require_once __DIR__ . "/templates/footer.php"; ?>

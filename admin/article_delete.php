@@ -11,12 +11,20 @@ require_once __DIR__ . "/templates/header.php";
 $article = false;
 $errors = [];
 $messages = [];
+
 if (isset($_GET["id"])) {
-    $article =  getArticleById($pdo, $_GET["id"]);
+    $id = (int) $_GET["id"];
+    $article = getArticleById($pdo, $id);
 }
+
 if ($article) {
-    if (deleteArticle($pdo, $_GET["id"])) {
+    if (deleteArticle($pdo, $id)) {
         $messages[] = "L'article a bien été supprimé";
+
+        // On supprime aussi l'image du disque
+        if (!empty($article['image'])) {
+            @unlink(_ARTICLES_IMAGES_PATH_ . $article['image']);
+        }
     } else {
         $errors[] = "Une erreur s'est produite lors de la suppression";
     }
@@ -25,18 +33,19 @@ if ($article) {
 }
 ?>
 <div class="row text-center my-5">
-    <h1>Supression article</h1>
+    <h1>Suppression article</h1>
     <?php foreach ($messages as $message) { ?>
         <div class="alert alert-success" role="alert">
-            <?= $message; ?>
+            <?= htmlspecialchars($message); ?>
         </div>
     <?php } ?>
     <?php foreach ($errors as $error) { ?>
         <div class="alert alert-danger" role="alert">
-            <?= $error; ?>
+            <?= htmlspecialchars($error); ?>
         </div>
     <?php } ?>
+    <p><a href="articles.php" class="btn btn-primary">Retour à la liste</a></p>
 </div>
 
 <?php
-require_once('templates/footer.php');
+require_once __DIR__ . "/templates/footer.php";
